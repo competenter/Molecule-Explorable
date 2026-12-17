@@ -1,0 +1,13 @@
+{
+  "name": "molecule-studio",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "3dmol": "2.5.5",
+    "kekule": "1.0.4"
+  }
+}

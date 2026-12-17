@@ -1,0 +1,17 @@
+.git
+.venv*
+__pycache__
+*.py[cod]
+node_modules
+web/node_modules
+outputs
+docs
+.env
+.env.*
+!*.env.example
+.molecule-data
+**/.molecule-data
+.identity-key
+**/.identity-key
+*.sdf
+**/user-*.json

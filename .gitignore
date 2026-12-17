@@ -1,0 +1,32 @@
+# Project-local Python runtime and generated artifacts
+.venv*/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+node_modules/
+web/node_modules/
+.molecule-data/
+
+# Secrets, credentials and certificates must never be committed
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.cer
+*.p12
+*.pfx
+*.jks
+.identity-key
+secrets/
+*.secret
+*.secrets
+# Local database dumps and OS noise
+*.dump
+*.sqlite
+*.sqlite3
+.DS_Store

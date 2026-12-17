@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f4ed">
+    <meta name="description" content="Explore how molecular structure shapes chemical properties.">
+    <title>MOLECULE — Structure, in a new light</title>
+    <link rel="preconnect" href="/" />
+    <link rel="stylesheet" href="/styles.css">
+    <link rel="stylesheet" href="/vendor/kekule/themes/default/kekule.css">
+    <script src="/vendor/3Dmol-min.js" defer></script>
+    <script type="module" src="/src/app.mjs"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="wordmark" href="/" aria-label="Molecule Studio home"><span class="mark">M</span><span>MOLECULE<span class="wordmark-dot">.</span></span></a>
+        <div class="topbar-note"><span class="live-dot"></span><span>SCIENCE STUDIO</span><span class="topbar-separator">/</span><span id="engine-version">RDKit · connecting</span></div>
+        <a class="about-link" href="#method">METHOD <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <nav class="studio-nav" aria-label="Studio sections">
+        <button type="button" class="nav-tab is-active" data-view="library" aria-current="page">Molecule library</button>
+        <button type="button" class="nav-tab" data-view="make">Make a molecule</button>
+        <button type="button" class="nav-tab" data-view="saved">My molecules</button>
+        <button type="button" class="nav-tab" data-view="comparison">Compare <span id="nav-pair">Ethanol · Dimethyl ether</span></button>
+        <span id="library-count" class="nav-count" role="status">Loading collection…</span>
+      </nav>
+
+      <main>
+        <section class="intro" aria-labelledby="page-title">
+          <p class="eyebrow"><span id="intro-index">01</span> · <span id="intro-kicker">A CURATED COLLECTION</span></p>
+          <div class="intro-grid">
+            <div>
+              <h1 id="page-title">Chemistry,<br><em>made visible.</em></h1>
+              <p class="lede" id="intro-lede">Browse a small set of curated molecules, then put any two into the same live 3D comparison studio.</p>
+            </div>
+            <div class="intro-aside"><span class="aside-rule"></span><p>IDENTITY FROM THE GRAPH.<br>COORDINATES FROM THE ENGINE.<br>COMPARISONS FROM THE RECORDS.</p><span class="aside-index">RDKit <b>↗</b></span></div>
+          </div>
+        </section>
+
+        <section id="library-view" class="library-view" aria-labelledby="library-title">
+          <div class="library-heading">
+            <div><span class="section-kicker">THE COLLECTION</span><h2 id="library-title">Molecule library</h2><p>Search the curated registry and send any molecule to slot A or B.</p></div>
+            <label class="library-search"><span aria-hidden="true">⌕</span><span class="sr-only">Search molecules by name, formula, alias, or tag</span><input id="library-search" type="search" placeholder="Name, formula, alias…" autocomplete="off"><kbd>SEARCH</kbd></label>
+          </div>
+          <div id="category-filters" class="category-filters" aria-label="Filter molecules by category"></div>
+          <div id="library-status" class="library-status" role="status" aria-live="polite">Loading curated molecules…</div>
+          <div id="molecule-cards" class="molecule-cards" aria-live="polite"></div>
+          <div id="library-empty" class="library-empty" hidden><span>NO MATCHES</span><p>No curated molecules match this search. Clear the search or category filter.</p><button type="button" class="text-button" id="clear-library-filters">Clear filters</button></div>
+          <div id="library-error" class="library-error" role="alert" hidden><strong>The library could not be loaded.</strong><p id="library-error-copy">Check your connection and try again.</p><button type="button" id="retry-library" class="compare-button">RETRY <span>↻</span></button></div>
+        </section>
+
+        <section id="make-view" class="make-view" aria-labelledby="make-title" hidden>
+          <div class="library-heading"><div><span class="section-kicker">YOUR STRUCTURES</span><h2 id="make-title">Make a molecule</h2><p>Draw a structure or enter SMILES. RDKit validates the graph, calculates properties and builds its 3D coordinates.</p></div></div>
+          <form id="make-form" class="make-form">
+            <label for="custom-name">DISPLAY NAME <span>OPTIONAL</span></label>
+            <input id="custom-name" name="displayName" maxlength="80" autocomplete="off" placeholder="e.g. My molecule">
+            <div class="input-mode-tabs" role="tablist" aria-label="Structure input mode">
+              <button id="draw-mode-tab" type="button" role="tab" aria-selected="true" aria-controls="draw-pane" data-input-mode="draw">DRAW A MOLECULE</button>
+              <button id="smiles-mode-tab" type="button" role="tab" aria-selected="false" aria-controls="smiles-pane" data-input-mode="smiles">ENTER SMILES</button>
+            </div>
+            <section id="draw-pane" class="drawing-pane" role="tabpanel" aria-labelledby="draw-mode-tab">
+              <div class="drawing-heading"><div><label for="structure-editor">2D STRUCTURE EDITOR</label><p id="draw-editor-help" class="form-help">Choose an atom or bond tool, then draw, select, or erase on the canvas. Ring and bond-order tools are in the editor palette.</p></div><span id="drawing-state" role="status" aria-live="polite">EDITOR LOADING WHEN OPENED</span></div>
+              <div id="structure-editor" class="structure-editor" aria-label="2D chemical structure editor" aria-describedby="draw-editor-help draw-status"></div>
+              <div class="drawing-controls">
+                <button id="drawing-example" type="button" class="button-alt">LOAD EXAMPLE · CCO</button>
+                <button id="arrange-drawing" type="button" class="button-alt">ARRANGE STRUCTURE</button>
+                <button id="load-smiles-drawing" type="button" class="button-alt">LOAD SMILES INTO DRAWING</button>
+                <button id="copy-drawing-smiles" type="button" class="button-alt">COPY DRAWING TO SMILES</button>
+                <button id="clear-drawing" type="button" class="button-alt danger-text">CLEAR DRAWING</button>
+              </div>
+              <p id="draw-status" class="draw-status" role="status" aria-live="polite"></p>
+              <p class="form-help">RDKit supports connected, neutral C/N/O/F/Cl/Br molecules, up to 32 heavy atoms, without stereochemistry. Other drawable structures remain editable but will be declined by the chemistry service.</p>
+            </section>
+            <section id="smiles-pane" class="smiles-pane" role="tabpanel" aria-labelledby="smiles-mode-tab" hidden>
+              <label for="custom-smiles">SMILES STRUCTURE</label>
+              <textarea id="custom-smiles" name="smiles" maxlength="4096" rows="3" placeholder="Try CCO for ethanol" aria-describedby="smiles-help make-status"></textarea>
+              <p id="smiles-help" class="form-help">SMILES describes atoms and how they connect. A formula alone cannot identify one unique structure. The editor and this text field keep their drafts until you explicitly transfer one into the other.</p>
+              <button id="example-smiles" type="button" class="button-alt">USE EXAMPLE · CCO</button>
+            </section>
+            <div class="make-controls"><label for="custom-slot">ADD TO SLOT</label><select id="custom-slot"><option value="left">A</option><option value="right">B</option></select><button id="build-custom" type="submit" class="compare-button">BUILD 3D & SAVE <span>↗</span></button></div>
+            <p id="make-status" role="status" aria-live="polite"></p>
+          </form>
+          <section id="custom-result" class="custom-result" aria-live="polite" hidden><span class="section-kicker">RDKit VALIDATED · SAVED TO YOUR BROWSER'S WORKSPACE</span><h3 id="custom-result-name"></h3><dl><div><dt>CANONICAL SMILES</dt><dd id="custom-result-smiles"></dd></div><div><dt>FORMULA</dt><dd id="custom-result-formula"></dd></div><div><dt>AVERAGE MASS</dt><dd id="custom-result-mass"></dd></div><div><dt>MINIMIZATION</dt><dd id="custom-result-minimization"></dd></div></dl><p>Open Compare to inspect and rotate the validated 3D model. The selected slot is being updated now.</p></section>
+        </section>
+
+        <section id="saved-view" class="saved-view" aria-labelledby="saved-title" hidden>
+          <section class="saved-molecules"><div class="library-heading"><div><span class="section-kicker">YOUR COLLECTION</span><h2 id="saved-title">My molecules</h2><p>Saved records are stored on the server for this browser and validated from their SDF and JSON sidecar each time they are loaded. They stay private to this browser: clearing its cookies means this collection can no longer be opened.</p></div></div><div id="saved-status" role="status"></div><div id="saved-molecules-list" class="saved-molecules-list"></div></section>
+        </section>
+
+        <section id="comparison-view" class="comparison" aria-label="Molecular comparison" hidden>
+          <div class="comparison-heading">
+            <div><span class="section-kicker">THE COMPARISON</span><span id="run-state" class="run-state" role="status">Preparing structures…</span></div>
+            <div class="controls"><label class="sr-only" for="seed">Conformer seed</label><span class="seed-wrap"><span>SEED</span><input id="seed" type="number" value="61453" min="-2147483648" max="2147483647" aria-label="Conformer seed"></span><label class="minimize-control"><input id="minimize" type="checkbox" checked><span class="toggle"></span><span>MINIMIZE</span></label><button id="compare" class="compare-button" type="button">RECOMPUTE <span>↗</span></button></div>
+          </div>
+          <div id="error-banner" class="error-banner" role="alert" hidden></div>
+          <div class="molecule-grid">
+            <article class="molecule-panel" data-side="left">
+              <header class="molecule-header"><div class="molecule-name"><span class="panel-letter">A</span><div><span class="molecule-label">MOLECULE A</span><h2 id="left-name">Choose from library</h2></div></div><label class="select-wrap"><span class="sr-only">Molecule A</span><select id="left-select" aria-label="Choose molecule A"></select><span aria-hidden="true">⌄</span></label></header>
+              <div class="viewer-wrap"><div id="viewer-left" class="viewer" tabindex="-1" aria-label="Interactive 3D model of molecule A"></div><div id="viewer-left-fallback" class="viewer-fallback" hidden>3D view unavailable. The validated structure and measurements remain below.</div><div class="viewer-hud"><span class="hud-dot"></span><span id="left-atom-count">— ATOMS</span><span class="hud-divider"></span><span>Å</span></div><button class="reset-camera" data-reset="left" type="button" aria-label="Reset molecule A camera">RESET VIEW <span>⟳</span></button></div>
+              <div class="molecule-caption"><span id="left-state" class="state-tag">WAITING FOR SCIENCE</span><span id="left-revision" class="revision-tag">REV —</span></div>
+              <p id="left-record-meta" class="record-meta"></p>
+              <div class="property-row"><div class="property"><span>FORMULA</span><strong id="left-formula">—</strong></div><div class="property"><span>AVERAGE MASS</span><strong id="left-mass">—</strong></div><div class="property"><span>H-BOND DONORS</span><strong id="left-donors">—</strong></div></div>
+              <div class="structure-counts"><span id="left-structure-count">—</span><span id="left-acceptors">—</span></div>
+              <section class="structure-list"><div class="list-heading"><span>ATOM MAP</span><span>SELECT AN ATOM</span></div><div id="left-atoms" class="atom-list" aria-label="Molecule A atoms"></div><div class="list-heading bond-heading"><span>BONDS</span><span>CANONICAL CONNECTIVITY</span></div><div id="left-bonds" class="bond-list" aria-label="Molecule A bonds"></div></section>
+              <div class="measurement-strip"><span>COORDINATE EVIDENCE</span><div id="left-measurements">—</div></div>
+            </article>
+
+            <div class="comparison-spine" aria-label="Shared formula, different connectivity"><span class="spine-top">SAME</span><span class="spine-symbol">≠</span><span class="spine-bottom">SAME</span></div>
+
+            <article class="molecule-panel" data-side="right">
+              <header class="molecule-header"><div class="molecule-name"><span class="panel-letter panel-letter-b">B</span><div><span class="molecule-label">MOLECULE B</span><h2 id="right-name">Choose from library</h2></div></div><label class="select-wrap"><span class="sr-only">Molecule B</span><select id="right-select" aria-label="Choose molecule B"></select><span aria-hidden="true">⌄</span></label></header>
+              <div class="viewer-wrap"><div id="viewer-right" class="viewer" tabindex="-1" aria-label="Interactive 3D model of molecule B"></div><div id="viewer-right-fallback" class="viewer-fallback" hidden>3D view unavailable. The validated structure and measurements remain below.</div><div class="viewer-hud"><span class="hud-dot hud-dot-b"></span><span id="right-atom-count">— ATOMS</span><span class="hud-divider"></span><span>Å</span></div><button class="reset-camera" data-reset="right" type="button" aria-label="Reset molecule B camera">RESET VIEW <span>⟳</span></button></div>
+              <div class="molecule-caption"><span id="right-state" class="state-tag">WAITING FOR SCIENCE</span><span id="right-revision" class="revision-tag">REV —</span></div>
+              <p id="right-record-meta" class="record-meta"></p>
+              <div class="property-row"><div class="property"><span>FORMULA</span><strong id="right-formula">—</strong></div><div class="property"><span>AVERAGE MASS</span><strong id="right-mass">—</strong></div><div class="property"><span>H-BOND DONORS</span><strong id="right-donors">—</strong></div></div>
+              <div class="structure-counts"><span id="right-structure-count">—</span><span id="right-acceptors">—</span></div>
+              <section class="structure-list"><div class="list-heading"><span>ATOM MAP</span><span>SELECT AN ATOM</span></div><div id="right-atoms" class="atom-list" aria-label="Molecule B atoms"></div><div class="list-heading bond-heading"><span>BONDS</span><span>CANONICAL CONNECTIVITY</span></div><div id="right-bonds" class="bond-list" aria-label="Molecule B bonds"></div></section>
+              <div class="measurement-strip"><span>COORDINATE EVIDENCE</span><div id="right-measurements">—</div></div>
+            </article>
+          </div>
+          <div class="comparison-result" id="comparison-result" aria-live="polite"><span class="result-glyph">↘</span><span id="result-copy">Loading computed comparison…</span></div>
+          <section class="molecular-insights" aria-labelledby="insights-title">
+            <header class="insights-heading"><div><h2 id="insights-title">Molecular insights</h2><p id="insight-pair">Insights appear after both records have been validated.</p></div><div class="insight-filters" role="group" aria-label="Filter compared properties"><button type="button" data-insight-filter="all" aria-pressed="true" disabled>All</button><button type="button" data-insight-filter="matches" aria-pressed="false" disabled>What matches?</button><button type="button" data-insight-filter="differs" aria-pressed="false" disabled>What differs?</button></div></header>
+            <p id="insight-status" class="insight-status-line"></p>
+            <p id="insight-summary" class="insight-summary" aria-live="polite"></p>
+            <div class="insight-relations" aria-label="Identity and graph results"><div><span>RECORD IDENTITY</span><strong id="insight-record-status">—</strong></div><div><span>FORMULA</span><strong id="insight-formula-status">—</strong></div><div><span>GRAPH COMPARISON</span><strong id="insight-graph-status">—</strong></div></div>
+            <div class="insight-table-wrap"><table aria-label="Calculated property comparison"><caption class="sr-only">Properties from the current validated molecule records</caption><thead><tr><th scope="col">Property</th><th scope="col">A · <span id="insight-name-a">Molecule A</span></th><th scope="col">B · <span id="insight-name-b">Molecule B</span></th><th scope="col">Result</th></tr></thead><tbody id="insight-rows"></tbody></table><p id="insight-empty" hidden></p></div>
+            <p id="insight-correspondence" class="insight-note">No atom correspondence is inferred between molecules.</p>
+            <div class="insight-explore"><span>INSPECT STRUCTURE</span><button type="button" data-inspect-side="left" disabled>Inspect A ↗</button><button type="button" data-inspect-side="right" disabled>Inspect B ↗</button></div>
+          </section>
+        </section>
+
+        <section id="method" class="method-section"><div class="method-title"><span class="eyebrow"><span>02</span> · HOW TO READ THIS</span><h2>Look closer.<br><em>Stay grounded.</em></h2></div><div class="method-content"><p id="method-copy">Structure, coordinates and descriptors are computed by the RDKit chemistry engine on the server. The 3D views show its coordinates; they are molecular models, not experimental structures.</p><div class="method-facts"><div><span>ENGINE</span><strong id="method-engine">RDKit —</strong></div><div><span>CONFORMER · SEED</span><strong id="method-conformer">—</strong></div><div><span>COORDINATES</span><strong>Å · <span id="method-explicit-h">explicit H</span></strong></div><div><span>COLLECTION</span><strong id="method-collection">Curated molecules</strong></div></div><p class="method-note">A converged MMFF94s minimization describes the optimizer’s result. It does not establish a unique or global minimum. Descriptor values follow RDKit’s rules for the displayed graph.</p></div></section>
+      </main>
+      <footer class="footer"><a class="wordmark footer-mark" href="/">MOLECULE<span class="wordmark-dot">.</span></a><span>BUILT FROM THE GRAPH UP.</span><span>LOCAL · CURATED · COMPUTED</span></footer>
+    </div>
+    <div id="toast" class="toast" role="status" hidden></div>
+    <dialog id="molecule-detail" class="detail-dialog" aria-labelledby="detail-name"><form method="dialog"><button class="dialog-close" aria-label="Close molecule details">×</button></form><span class="section-kicker" id="detail-id">CURATED MOLECULE</span><h2 id="detail-name">Molecule</h2><p class="detail-formula" id="detail-formula"></p><p class="detail-description" id="detail-description"></p><dl class="detail-facts"><div><dt>AVERAGE MASS</dt><dd id="detail-mass">—</dd></div><div><dt>H-BOND DONORS</dt><dd id="detail-donors">—</dd></div><div><dt>H-BOND ACCEPTORS</dt><dd id="detail-acceptors">—</dd></div><div><dt>HEAVY ATOMS</dt><dd id="detail-heavy">—</dd></div><div><dt>RINGS</dt><dd id="detail-rings">—</dd></div><div><dt>ROTATABLE BONDS</dt><dd id="detail-rotatable">—</dd></div></dl><div id="detail-tags" class="tag-list"></div><div class="detail-actions"><button type="button" data-assign="left" class="compare-button">CHOOSE FOR A</button><button type="button" data-assign="right" class="compare-button button-alt">CHOOSE FOR B</button></div></dialog>
+  </body>
+</html>

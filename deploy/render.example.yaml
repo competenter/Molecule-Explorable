@@ -1,0 +1,29 @@
+# EXAMPLE Render Blueprint. It is deliberately NOT named render.yaml at the repository root, so cloning or forking
+# this repository never creates or changes a Render service by itself. To deploy your own copy, copy this file to
+# the root of YOUR repository as render.yaml, review it, then create a Blueprint in the Render dashboard.
+# Secrets are never stored here: Render prompts for the sync:false values, and the database CA file is added in the
+# dashboard as a Secret File.
+#
+# MOLECULE must run as exactly ONE instance. Rate limits (per address, per browser identity, and the global creation
+# backstop) are counted in process memory; additional instances would each get their own counters and multiply
+# every allowance. Render Free is single-instance by design; do not add `numInstances` or autoscaling.
+# Client addresses for rate limiting come from Cloudflare's CF-Connecting-IP header (Render sets RENDER=true).
+# /api/health performs a cheap database connectivity check and returns only {"status":"ok"} or {"status":"unavailable"}.
+services:
+  - type: web
+    name: molecule
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # Backend-only secrets: enter these in the Render dashboard; never commit values.
+      - key: DATABASE_URL
+        sync: false
+      - key: MOLECULE_IDENTITY_SECRET
+        sync: false
+      # Supabase CA certificate, uploaded in the dashboard as a Secret File named supabase-ca.crt.
+      - key: PGSSLROOTCERT
+        value: /etc/secrets/supabase-ca.crt
+      - key: MOLECULE_AUTO_MIGRATE
+        value: "true"

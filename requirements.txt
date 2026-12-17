@@ -1,0 +1,7 @@
+# Chemistry engine pin from the Stage 2 compatibility review. The SHA-256 was verified only for the macOS ARM64 CPython 3.13 wheel used in local verification; Docker/Linux installs resolve from PyPI and are not hash-pinned.
+# PyPI publisher/build provenance remains unavailable (unverified). The other pins below are version-pinned only, not hash-verified.
+rdkit==2026.9.1
+numpy==2.3.5
+Pillow==12.0.0
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
