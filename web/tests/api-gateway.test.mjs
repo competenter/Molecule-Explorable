@@ -5,7 +5,7 @@ import { createApiHandler } from "../api-routes.mjs";
 import { createHealthProbe } from "../health-core.mjs";
 import { createIdentityManager } from "../identity-core.mjs";
 import { createScienceProxy } from "../proxy-core.mjs";
-import { clientAddress, createApiLimits, normalizeAddress, RATE_RULES } from "../rate-limit.mjs";
+import { clientAddress, createApiLimits, flyClientIpTrusted, normalizeAddress, RATE_RULES } from "../rate-limit.mjs";
 
 const SECRET = Buffer.alloc(32, 9).toString("base64");
 
@@ -15,7 +15,7 @@ function listen(server) {
 const close = (server) => new Promise((resolve) => { server.closeAllConnections?.(); server.close(resolve); });
 
 // Real HTTP in front of a stub of the loopback chemistry service.
-async function harness({ isRender = false, upstreamHealth = () => [200, { status: "ok" }], limitsOptions = {}, healthOptions = {} } = {}) {
+async function harness({ isRender = false, isFly = false, upstreamHealth = () => [200, { status: "ok" }], limitsOptions = {}, healthOptions = {} } = {}) {
   const clock = { time: 1_800_000_000_000 };
   const now = () => clock.time;
   const upstream = { hits: [], health: 0, healthHandler: upstreamHealth };
@@ -39,7 +39,7 @@ async function harness({ isRender = false, upstreamHealth = () => [200, { status
     proxy: createScienceProxy({ logger: () => {} }),
     identities: createIdentityManager({ signingSecret: SECRET, production: true, secureCookies: false, now }),
     limits,
-    clientAddress: (req) => clientAddress(req, { isRender }),
+    clientAddress: (req) => clientAddress(req, { isRender, isFly }),
     health: createHealthProbe({ port: upstreamPort, now, ...healthOptions }),
     apiPort: upstreamPort,
   });
@@ -307,4 +307,64 @@ test("unknown API routes and mismatched methods are 404, and cross-origin mutati
     assert.equal(cross.status, 403);
     assert.equal(cross.set, undefined);
   } finally { await h.stop(); }
+});
+
+test("with a trusted Fly-Client-IP each address has its own limits and other forwarding headers are ignored", async () => {
+  const h = await harness({ isFly: true });
+  try {
+    const attempt = async (flyIp, extra = {}) => {
+      const browser = h.browser({ "fly-client-ip": flyIp, ...extra });
+      return browser.send("POST", "/api/v1/user-molecules", CREATE);
+    };
+    // One address exhausts its own ceiling, even though every request varies X-Forwarded-For / CF-Connecting-IP.
+    let accepted = 0;
+    let denied;
+    for (let i = 0; i < 30 && !denied; i++) {
+      const response = await attempt("203.0.113.7", { "x-forwarded-for": `198.51.100.${i}`, "cf-connecting-ip": `192.0.2.${i}` });
+      if (response.status === 429) denied = response; else { assert.equal(response.status, 201); accepted += 1; }
+    }
+    assert.equal(accepted, RATE_RULES.createIp.limit);
+    assert.ok(denied, "address 203.0.113.7 was limited");
+    // A different address is unaffected.
+    assert.equal((await attempt("203.0.113.8")).status, 201);
+  } finally { await h.stop(); }
+});
+
+test("without explicit trust a Fly-Client-IP header cannot choose the rate-limit bucket", async () => {
+  const h = await harness({ isFly: false });
+  try {
+    let accepted = 0;
+    let denied;
+    for (let i = 0; i < 30 && !denied; i++) {
+      const browser = h.browser({ "fly-client-ip": `203.0.113.${i + 1}` }); // a forger rotating addresses
+      const response = await browser.send("POST", "/api/v1/user-molecules", CREATE);
+      if (response.status === 429) denied = response; else { assert.equal(response.status, 201); accepted += 1; }
+    }
+    assert.equal(accepted, RATE_RULES.createIp.limit, "rotating a forged header does not buy extra allowance");
+    assert.ok(denied);
+  } finally { await h.stop(); }
+});
+
+test("Fly-Client-IP is trusted only inside a Fly Machine and only when the operator enabled it", () => {
+  assert.equal(flyClientIpTrusted({}), false);
+  assert.equal(flyClientIpTrusted({ FLY_APP_NAME: "molecule" }), false);
+  assert.equal(flyClientIpTrusted({ MOLECULE_TRUST_FLY_CLIENT_IP: "true" }), false);
+  assert.equal(flyClientIpTrusted({ FLY_APP_NAME: "", MOLECULE_TRUST_FLY_CLIENT_IP: "true" }), false);
+  assert.equal(flyClientIpTrusted({ FLY_APP_NAME: "molecule", MOLECULE_TRUST_FLY_CLIENT_IP: "1" }), false);
+  assert.equal(flyClientIpTrusted({ FLY_APP_NAME: "molecule", MOLECULE_TRUST_FLY_CLIENT_IP: "true" }), true);
+});
+
+test("clientAddress under Fly accepts one valid Fly-Client-IP and fails closed to the socket otherwise", () => {
+  const request = (headers) => ({ headers, socket: { remoteAddress: "172.16.0.2" } });
+  assert.equal(clientAddress(request({ "fly-client-ip": "198.51.100.10" }), { isFly: true }), "198.51.100.10");
+  assert.equal(clientAddress(request({ "fly-client-ip": " 198.51.100.10 " }), { isFly: true }), "198.51.100.10");
+  assert.equal(clientAddress(request({ "fly-client-ip": "2001:db8:5:6:1:2:3:4" }), { isFly: true }), normalizeAddress("2001:db8:5:6::9"));
+  for (const bad of ["not-an-ip", "198.51.100.10, 203.0.113.1", "", "999.1.1.1"]) {
+    assert.equal(clientAddress(request({ "fly-client-ip": bad }), { isFly: true }), "172.16.0.2", `rejects ${bad}`);
+  }
+  assert.equal(clientAddress(request({}), { isFly: true }), "172.16.0.2");
+  // Other platforms' and generic forwarding headers carry no weight on Fly.
+  assert.equal(clientAddress(request({ "cf-connecting-ip": "198.51.100.10", "x-forwarded-for": "198.51.100.11" }), { isFly: true }), "172.16.0.2");
+  // Not trusted: the header is ignored entirely.
+  assert.equal(clientAddress(request({ "fly-client-ip": "198.51.100.10" }), { isFly: false, isRender: false }), "172.16.0.2");
 });

@@ -1,0 +1,49 @@
+# Fly.io configuration for MOLECULE: one always-on Machine running the repository Dockerfile, in Singapore.
+#
+# Secrets are never stored here. Set them with `fly secrets set` (DATABASE_URL, MOLECULE_IDENTITY_SECRET) and
+# provide the Supabase root CA as the base64 secret SUPABASE_CA_CERT; the [[files]] entry below writes it to the
+# path PGSSLROOTCERT points at. See the deployment commands in the migration report.
+#
+# MOLECULE must run as exactly ONE instance: rate limits are counted in process memory, so a second Machine would
+# double every allowance. Do not add machines, autoscaling, auto-stop, or a blue-green deploy strategy.
+#
+# After the first deploy and a successful forged-header check, enable per-client rate limiting with
+#   fly secrets set MOLECULE_TRUST_FLY_CLIENT_IP=true
+# Until then every client shares one bucket (fails closed).
+app = "molecule-explorable"
+primary_region = "sin"
+
+[build]
+
+[deploy]
+  # Replaces the single Machine in place; blue-green would briefly run a second instance with its own counters.
+  strategy = "rolling"
+
+[env]
+  NODE_ENV = "production"
+  PORT = "10000"
+  MOLECULE_AUTO_MIGRATE = "true"
+  PGSSLROOTCERT = "/etc/secrets/supabase-ca.crt"
+
+[[files]]
+  guest_path = "/etc/secrets/supabase-ca.crt"
+  secret_name = "SUPABASE_CA_CERT"
+
+[http_service]
+  internal_port = 10000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    protocol = "http"
+    grace_period = "40s"
+    interval = "30s"
+    timeout = "5s"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory = "512mb"

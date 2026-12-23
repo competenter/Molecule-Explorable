@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { createIdentityManager, isSameOriginMutation } from "../identity-core.mjs";
+import { createIdentityManager, isSameOriginMutation, onManagedPlatform } from "../identity-core.mjs";
 import { clientAddress, createRateLimiter } from "../rate-limit.mjs";
 
 test("identity is server-issued, signed, persistent, and stored in an HttpOnly SameSite cookie", async () => {
@@ -73,4 +73,52 @@ test("caller forwarding headers cannot spoof local rate-limit identity", () => {
   assert.equal(clientAddress(req, { isRender: true }), "198.51.100.10");
   req.headers["cf-connecting-ip"] = "not-an-ip";
   assert.equal(clientAddress(req, { isRender: true }), "127.0.0.1");
+});
+
+async function withEnv(values, fn) {
+  const saved = {};
+  for (const key of Object.keys(values)) saved[key] = process.env[key];
+  try {
+    for (const [key, value] of Object.entries(values)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+    return await fn();
+  } finally {
+    for (const [key, value] of Object.entries(saved)) { if (value === undefined) delete process.env[key]; else process.env[key] = value; }
+  }
+}
+
+test("on Fly (TLS terminated by the proxy) only an https same-host Origin is accepted", async () => {
+  await withEnv({ FLY_APP_NAME: "molecule", RENDER: undefined }, () => {
+    const post = (origin, extra = {}) => isSameOriginMutation({ headers: { origin, host: "molecule.fly.dev", "sec-fetch-site": "same-origin", ...extra }, socket: {} });
+    assert.equal(post("https://molecule.fly.dev"), true);
+    assert.equal(post("http://molecule.fly.dev"), false, "plain-http Origin refused");
+    assert.equal(post("https://evil.example"), false);
+    assert.equal(post("https://molecule.fly.dev.evil.example"), false);
+    assert.equal(post("https://user:pw@molecule.fly.dev"), false);
+    assert.equal(post("https://molecule.fly.dev/path"), false);
+    assert.equal(post("https://molecule.fly.dev", { "sec-fetch-site": "cross-site" }), false);
+    assert.equal(isSameOriginMutation({ headers: { host: "molecule.fly.dev" }, socket: {} }), false, "missing Origin refused");
+  });
+});
+
+test("outside a managed platform the Origin protocol still follows the socket", async () => {
+  await withEnv({ FLY_APP_NAME: undefined, RENDER: undefined }, () => {
+    assert.equal(onManagedPlatform(), false);
+    assert.equal(isSameOriginMutation({ headers: { origin: "http://localhost:4173", host: "localhost:4173" }, socket: {} }), true);
+    assert.equal(isSameOriginMutation({ headers: { origin: "https://localhost:4173", host: "localhost:4173" }, socket: {} }), false);
+    assert.equal(isSameOriginMutation({ headers: { origin: "https://molecule.example", host: "molecule.example" }, socket: { encrypted: true } }), true);
+  });
+  await withEnv({ FLY_APP_NAME: "", RENDER: undefined }, () => assert.equal(onManagedPlatform(), false));
+  await withEnv({ FLY_APP_NAME: undefined, RENDER: "true" }, () => assert.equal(onManagedPlatform(), true));
+});
+
+test("identity cookies on Fly are HttpOnly, SameSite=Strict and Secure, and the signing secret is mandatory", async () => {
+  await withEnv({ FLY_APP_NAME: "molecule", RENDER: undefined, NODE_ENV: undefined }, async () => {
+    assert.throws(() => createIdentityManager({ signingSecret: undefined }), /must be configured for production/);
+    const manager = createIdentityManager({ signingSecret: Buffer.alloc(32, 3).toString("base64") });
+    const response = { headers: {}, setHeader(name, value) { this.headers[name] = value; } };
+    await manager.getOrCreate({ headers: {} }, response);
+    const cookie = response.headers["Set-Cookie"];
+    assert.match(cookie, /^molecule_session=/);
+    for (const attribute of ["HttpOnly", "SameSite=Strict", "Secure", "Path=/"]) assert.ok(cookie.includes(attribute), `${attribute} present`);
+  });
 });

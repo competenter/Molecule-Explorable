@@ -8,9 +8,22 @@ import { isIP } from "node:net";
 // the leftmost entries under the caller's control. Requests without a valid CF-Connecting-IP (Render's internal
 // health probe, or anything unexpected) fall back to the socket peer, which is a single shared bucket: that fails
 // closed rather than letting a header pick the bucket.
+//
+// On Fly.io the only path to the application is Fly Proxy, which adds Fly-Client-IP. Fly's documentation does not say
+// that a client-supplied Fly-Client-IP is overwritten, so the header is trusted ONLY when the operator has set
+// MOLECULE_TRUST_FLY_CLIENT_IP=true after confirming that behaviour on the live deployment, and only inside a Fly
+// Machine (FLY_APP_NAME is set by the platform). A missing or malformed value falls back to the shared socket bucket.
 // Anywhere else (local development, plain Docker) forwarding headers are ignored entirely.
-export function clientAddress(req, { isRender = process.env.RENDER === "true" } = {}) {
+export function flyClientIpTrusted(env = process.env) {
+  return typeof env.FLY_APP_NAME === "string" && env.FLY_APP_NAME !== "" && env.MOLECULE_TRUST_FLY_CLIENT_IP === "true";
+}
+
+export function clientAddress(req, { isRender = process.env.RENDER === "true", isFly = flyClientIpTrusted() } = {}) {
   const socket = normalizeAddress(req.socket?.remoteAddress) || "unknown";
+  if (isFly) {
+    const flyAddress = req.headers["fly-client-ip"];
+    return (typeof flyAddress === "string" && normalizeAddress(flyAddress.trim())) || socket;
+  }
   if (!isRender) return socket;
   const edgeAddress = req.headers["cf-connecting-ip"];
   return (typeof edgeAddress === "string" && normalizeAddress(edgeAddress.trim())) || socket;

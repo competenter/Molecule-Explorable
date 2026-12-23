@@ -37,11 +37,17 @@ function parseCookies(header = "") {
   return result;
 }
 
+// Render and Fly.io terminate TLS before the request reaches this process, so the socket is plain HTTP even though every
+// browser request is HTTPS. Both platforms set these variables themselves inside their runtime; a request cannot.
+export function onManagedPlatform(env = process.env) {
+  return env.RENDER === "true" || (typeof env.FLY_APP_NAME === "string" && env.FLY_APP_NAME !== "");
+}
+
 export function createIdentityManager({
   dataDirectory = process.env.MOLECULE_DATA_DIR || resolve(process.cwd(), ".molecule-data"),
-  secureCookies = process.env.NODE_ENV === "production" || process.env.RENDER === "true",
+  secureCookies = process.env.NODE_ENV === "production" || onManagedPlatform(),
   signingSecret = process.env.MOLECULE_IDENTITY_SECRET,
-  production = process.env.NODE_ENV === "production" || process.env.RENDER === "true",
+  production = process.env.NODE_ENV === "production" || onManagedPlatform(),
   now = () => Date.now(),
 } = {}) {
   let keyPromise;
@@ -99,7 +105,7 @@ export function isSameOriginMutation(req) {
   if (typeof origin !== "string" || typeof host !== "string") return false;
   try {
     const parsedOrigin = new URL(origin);
-    const expectedProtocol = process.env.RENDER === "true" || req.socket?.encrypted ? "https:" : "http:";
+    const expectedProtocol = onManagedPlatform() || req.socket?.encrypted ? "https:" : "http:";
     if (parsedOrigin.host.toLowerCase() !== host.toLowerCase() || parsedOrigin.protocol !== expectedProtocol
         || parsedOrigin.username || parsedOrigin.password || parsedOrigin.pathname !== "/"
         || parsedOrigin.search || parsedOrigin.hash) return false;
