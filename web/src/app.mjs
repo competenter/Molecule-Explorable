@@ -1,13 +1,18 @@
-import { bondViewerGeometry, buildMolecularInsights, comparisonFailureSummary, comparisonSummary, createComparisonClient, filterMolecularInsightRows, initializeViewer, measurementsForCurrentRecord, resolvePickedAtomId, toViewerModel, watchViewerContextLoss } from "../renderer-core.mjs";
+import { bondViewerGeometry, buildMolecularInsights, comparisonFailureSummary, comparisonSummary, createComparisonClient, filterMolecularInsightRows, initializeViewer, measurementsForCurrentRecord, readServiceJson, resolvePickedAtomId, toViewerModel, watchViewerContextLoss } from "../renderer-core.mjs";
 import { assignMolecule, buildCompareRequest, filterMolecules, libraryCategories, loadLibrary, loadMoleculeDetail } from "../library-core.mjs";
 import { deleteCustomMolecule, loadCustomCollection, runCustomSubmission, updateCustomName } from "../custom-core.mjs";
 import { createDrawingEditor, loadKekule, loadKekuleIndigo } from "../drawing-editor.mjs";
+import { apiFetch } from "./science/boot.mjs";
+import { LEGACY_EXPORT_SNIPPET, parseImportText } from "../import-core.mjs";
 
-const comparisonClient = createComparisonClient((...args) => fetch(...args));
+const comparisonClient = createComparisonClient(apiFetch);
 let current = null;
 let displayed = { left: null, right: null };
 let registry = [];
 let customRecords = [];
+const isUnsaved = (molecule) => molecule.persistence?.status === "unsaved";
+const collectionLabel = () => { const u = customRecords.filter(isUnsaved).length; return `${registry.length} curated · ${customRecords.length - u} saved${u ? ` · ${u} unsaved` : ""}`; };
+const unsavedNotice = (record) => `Structure validated by RDKit and built in 3D, but NOT SAVED: ${(record.persistence?.reason?.message ?? "cloud storage is unavailable.").replace(/^Not saved:\s*/i, "")} It is kept in this tab under My molecules (marked unsaved) and can be compared; save it from there when you can.`;
 let supportedIds = new Set();
 let slotSelection = { left: "ethanol", right: "dimethyl-ether" };
 let activeCategory = "";
@@ -480,7 +485,7 @@ function setStudioView(view) {
 let detailMoleculeId = null;
 async function inspectMolecule(moleculeId) {
   try {
-    const molecule = await loadMoleculeDetail((...args) => fetch(...args), moleculeId);
+    const molecule = await loadMoleculeDetail(apiFetch, moleculeId);
     detailMoleculeId = molecule.moleculeId;
     $("detail-id").textContent = `${molecule.sourceKind.toUpperCase()} · ${molecule.moleculeId}`;
     $("detail-name").textContent = molecule.displayName;
@@ -512,7 +517,7 @@ function assignToSlot(side, moleculeId) {
 function invalidateMakeDraft(message = "Draft changed. Build 3D again to validate this version.") {
   makeDraftRevision += 1;
   if (!$("custom-result").hidden) $("custom-result").hidden = true;
-  if ($("make-status").textContent.includes("validated by RDKit and saved")) {
+  if ($("make-status").textContent.includes("validated by RDKit")) {
     $("make-status").textContent = message;
   }
 }
@@ -637,7 +642,7 @@ async function submitCustomMolecule(event) {
   button.textContent = "BUILDING… RESUBMIT FOR NEWER DRAFT";
   try {
     await runCustomSubmission({
-      fetchImpl: (...args) => fetch(...args),
+      fetchImpl: apiFetch,
       request: { smiles, displayName },
       token: submissionToken,
       getCurrent: () => ({ requestId: makeRequestSequence, view: activeStudioView, draftRevision: makeDraftRevision }),
@@ -652,7 +657,7 @@ async function submitCustomMolecule(event) {
       },
       apply: (record) => {
         const summary = { moleculeId: record.moleculeId, displayName: record.displayName, sourceKind: "user-created",
-          canonicalSmiles: record.canonicalSmiles, createdAt: record.createdAt, identity: record.identity };
+          canonicalSmiles: record.canonicalSmiles, createdAt: record.createdAt, identity: record.identity, persistence: record.persistence };
         customRecords = [summary, ...customRecords.filter((entry) => entry.moleculeId !== record.moleculeId)];
         supportedIds.add(record.moleculeId);
         slotSelection = assignMolecule(slotSelection, targetSide, record.moleculeId, supportedIds);
@@ -664,10 +669,13 @@ async function submitCustomMolecule(event) {
         $("custom-result-mass").textContent = `${record.identity.averageMolarMass.toFixed(3)} g/mol`;
         $("custom-result-minimization").textContent = `${record.conformer.minimization.status} · ${record.conformer.minimization.method || "ETKDGv3 coordinates retained"}`;
         $("custom-result").hidden = false;
-        $("make-status").textContent = "Structure validated by RDKit and saved to My molecules.";
+        const unsaved = record.persistence?.status === "unsaved";
+        $("make-status").textContent = unsaved ? unsavedNotice(record) : "Structure validated by RDKit and saved to My molecules.";
+        $("make-status").dataset.state = unsaved ? "unsaved" : "";
+        $("custom-result-kicker").textContent = unsaved ? "RDKit VALIDATED · NOT SAVED (KEPT IN THIS TAB ONLY)" : "RDKit VALIDATED · SAVED TO YOUR BROWSER'S WORKSPACE";
         clearSmilesValidationError();
-        if (activeInputMode === "draw") $("drawing-state").textContent = "VALIDATED REVISION SAVED";
-        $("method-collection").textContent = `${registry.length} curated · ${customRecords.length} saved`;
+        if (activeInputMode === "draw") $("drawing-state").textContent = record.persistence?.status === "unsaved" ? "VALIDATED REVISION · NOT SAVED" : "VALIDATED REVISION SAVED";
+        $("method-collection").textContent = collectionLabel();
         setStudioView("comparison");
         compare(targetSide);
       },
@@ -683,7 +691,7 @@ async function submitCustomMolecule(event) {
 
 async function renameSavedMolecule(moleculeId, nameInput) {
   try {
-    const record = await updateCustomName((...args) => fetch(...args), moleculeId, nameInput.value);
+    const record = await updateCustomName(apiFetch, moleculeId, nameInput.value);
     customRecords = customRecords.map((entry) => entry.moleculeId === moleculeId ? { ...entry, displayName: record.displayName } : entry);
     renderSelectOptions(); renderSavedMolecules();
     for (const side of sides) $(`${side}-select`).value = slotSelection[side];
@@ -692,14 +700,30 @@ async function renameSavedMolecule(moleculeId, nameInput) {
   } catch (error) { toast(error.message || "Rename failed."); }
 }
 
+async function saveUnsavedMolecule(moleculeId, button) {
+  button.disabled = true; const label = button.textContent; button.textContent = "SAVING…";
+  try {
+    const response = await apiFetch(`/api/v1/user-molecules/${encodeURIComponent(moleculeId)}/save`, { method: "POST" });
+    const payload = await readServiceJson(response);
+    customRecords = customRecords.map((entry) => entry.moleculeId === moleculeId ? { ...entry, ...payload.molecule } : entry);
+    renderSelectOptions(); renderSavedMolecules();
+    for (const side of sides) $(`${side}-select`).value = slotSelection[side];
+    $("method-collection").textContent = collectionLabel();
+    toast("Saved to your private workspace.");
+  } catch (error) {
+    // Still unsaved: the molecule stays in this tab. Say why, plainly.
+    button.disabled = false; button.textContent = label; toast(error.message || "Not saved. It is still kept in this tab.");
+  }
+}
+
 async function removeSavedMolecule(moleculeId) {
   try {
-    await deleteCustomMolecule((...args) => fetch(...args), moleculeId);
+    await deleteCustomMolecule(apiFetch, moleculeId);
     customRecords = customRecords.filter((entry) => entry.moleculeId !== moleculeId);
     supportedIds.delete(moleculeId);
     for (const side of sides) if (slotSelection[side] === moleculeId) slotSelection[side] = side === "left" ? "ethanol" : "dimethyl-ether";
     renderSelectOptions(); renderSavedMolecules();
-    $("method-collection").textContent = `${registry.length} curated · ${customRecords.length} saved`;
+    $("method-collection").textContent = collectionLabel();
     for (const side of sides) $(`${side}-select`).value = slotSelection[side];
     if (activeStudioView === "comparison") compare();
     toast("Saved custom molecule deleted.");
@@ -710,20 +734,30 @@ async function loadRegistry() {
   $("library-error").hidden = true;
   $("library-status").textContent = "CONNECTING TO CURATED REGISTRY…";
   try {
-    const result = await loadLibrary((...args) => fetch(...args));
+    const result = await loadLibrary(apiFetch);
     registry = result.molecules;
-    const saved = await loadCustomCollection((...args) => fetch(...args));
+    // The curated library and every build/compare path run entirely in the browser, so a paused or unreachable cloud
+    // database must only disable "My molecules", never the studio itself.
+    let saved; let storageNotice = null;
+    try { saved = await loadCustomCollection(apiFetch); }
+    catch (error) { saved = { count: 0, molecules: [], unavailable: [] }; storageNotice = error.message; }
+    if (!storageNotice && saved.storage?.status === "unavailable") storageNotice = saved.storage.message;
     customRecords = saved.molecules;
     supportedIds = new Set([...registry, ...customRecords].map((molecule) => molecule.moleculeId));
     renderSelectOptions();
     renderSavedMolecules(saved.unavailable);
+    if (storageNotice) {
+      $("saved-status").textContent = `SAVED MOLECULES UNAVAILABLE${customRecords.length ? ` · ${customRecords.length} UNSAVED KEPT IN THIS TAB` : ""}`;
+      const notice = document.createElement("div"); notice.className = "saved-unavailable"; notice.textContent = storageNotice;
+      $("saved-molecules-list").append(notice);
+    }
     for (const side of sides) {
       const select = $(`${side}-select`);
       if (!supportedIds.has(slotSelection[side])) slotSelection[side] = registry[Math.min(side === "left" ? 0 : 1, registry.length - 1)].moleculeId;
       select.value = slotSelection[side];
     }
     $("library-count").textContent = `${registry.length} MOLECULES · RDKit ${result.engine.version}`;
-    $("method-collection").textContent = `${registry.length} curated · ${customRecords.length} saved`;
+    $("method-collection").textContent = collectionLabel();
     $("engine-version").textContent = `RDKit ${result.engine.version}`;
     renderCategoryFilters();
     renderLibrary();
@@ -748,7 +782,7 @@ function renderSelectOptions() {
     const curated = document.createElement("optgroup"); curated.label = "Curated library";
     const saved = document.createElement("optgroup"); saved.label = "My molecules";
     for (const molecule of records) {
-      const option = document.createElement("option"); option.value = molecule.moleculeId; option.textContent = molecule.displayName;
+      const option = document.createElement("option"); option.value = molecule.moleculeId; option.textContent = isUnsaved(molecule) ? `${molecule.displayName} (unsaved)` : molecule.displayName;
       (molecule.sourceKind === "curated" ? curated : saved).append(option);
     }
     select.replaceChildren(curated, saved);
@@ -758,10 +792,11 @@ function renderSelectOptions() {
 
 function renderSavedMolecules(unavailable = []) {
   const root = $("saved-molecules-list"); root.replaceChildren();
-  $("saved-status").textContent = `${customRecords.length} SAVED CUSTOM MOLECULE${customRecords.length === 1 ? "" : "S"}`;
+  const unsavedCount = customRecords.filter(isUnsaved).length; const savedCount = customRecords.length - unsavedCount;
+  $("saved-status").textContent = `${savedCount} SAVED CUSTOM MOLECULE${savedCount === 1 ? "" : "S"}${unsavedCount ? ` · ${unsavedCount} UNSAVED (THIS TAB ONLY)` : ""}`;
   for (const molecule of customRecords) {
     const card = document.createElement("article"); card.className = "saved-card";
-    const badge = document.createElement("small"); badge.textContent = "MY MOLECULE · SAVED TO YOUR WORKSPACE";
+    const badge = document.createElement("small"); badge.textContent = isUnsaved(molecule) ? "MY MOLECULE · NOT SAVED · KEPT IN THIS TAB ONLY" : "MY MOLECULE · SAVED TO YOUR WORKSPACE"; if (isUnsaved(molecule)) { card.classList.add("unsaved"); badge.title = molecule.persistence.reason?.message ?? ""; }
     const formula = document.createElement("div"); formula.className = "saved-formula"; formula.textContent = molecule.identity.formula;
     const name = document.createElement("h3"); name.textContent = molecule.displayName;
     const metadata = document.createElement("small"); metadata.textContent = `${molecule.identity.averageMolarMass.toFixed(3)} g/mol · ${molecule.identity.heavyAtomCount} heavy atoms`;
@@ -769,6 +804,7 @@ function renderSavedMolecules(unavailable = []) {
     const actions = document.createElement("div"); actions.className = "saved-card-actions";
     for (const side of sides) { const choose = document.createElement("button"); choose.type = "button"; choose.dataset.savedChoose = side; choose.dataset.moleculeId = molecule.moleculeId; choose.textContent = `COMPARE AS ${side === "left" ? "A" : "B"}`; actions.append(choose); }
     const save = document.createElement("button"); save.type = "button"; save.dataset.rename = molecule.moleculeId; save.dataset.nameInput = molecule.moleculeId; save.textContent = "RENAME"; actions.append(save);
+    if (isUnsaved(molecule)) { const now = document.createElement("button"); now.type = "button"; now.dataset.saveNow = molecule.moleculeId; now.textContent = "SAVE NOW"; actions.append(now); }
     const remove = document.createElement("button"); remove.type = "button"; remove.className = "danger"; remove.dataset.delete = molecule.moleculeId; remove.textContent = "DELETE"; actions.append(remove);
     rename.dataset.nameFor = molecule.moleculeId;
     card.append(badge, formula, name, metadata, rename, actions); root.append(card);
@@ -924,6 +960,8 @@ document.addEventListener("click", (event) => {
   if (savedChoice) assignToSlot(savedChoice.dataset.savedChoose, savedChoice.dataset.moleculeId);
   const rename = event.target.closest("[data-rename]");
   if (rename) renameSavedMolecule(rename.dataset.rename, document.querySelector(`[data-name-for="${CSS.escape(rename.dataset.rename)}"]`));
+  const saveNow = event.target.closest("[data-save-now]");
+  if (saveNow) saveUnsavedMolecule(saveNow.dataset.saveNow, saveNow);
   const remove = event.target.closest("[data-delete]");
   if (remove) removeSavedMolecule(remove.dataset.delete);
 });
@@ -1025,9 +1063,6 @@ async function connectAndCompare() {
   let lastError;
   for (let attempt = 0; attempt < 12; attempt += 1) {
     try {
-      const response = await fetch("/api/health");
-      const health = await response.json();
-      if (!response.ok || health.status !== "ok") throw new Error("Chemistry service health check failed.");
       await loadRegistry();
       return;
     } catch (error) {
@@ -1043,4 +1078,50 @@ async function connectAndCompare() {
   $("library-empty").hidden = true;
   $("result-copy").textContent = "No molecular structure is displayed until the chemistry service returns a validated record.";
 }
+// ---- Import / export of saved molecules --------------------------------------------------------------------------
+$("legacy-snippet").textContent = LEGACY_EXPORT_SNIPPET;
+$("copy-snippet").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(LEGACY_EXPORT_SNIPPET); toast("Snippet copied."); }
+  catch { toast("Select the snippet text and copy it manually."); }
+});
+
+function setImportStatus(message, state = "") { const node = $("import-status"); node.textContent = message; node.dataset.state = state; }
+function addReportLine(text, rejected = false) { const li = document.createElement("li"); if (rejected) li.className = "rejected"; li.textContent = text; $("import-report").append(li); }
+
+$("export-molecules").addEventListener("click", async () => {
+  try {
+    const payload = await readServiceJson(await apiFetch("/api/v1/user-molecules/export"));
+    if (!payload.count) { setImportStatus("You have no saved molecules to export.", ""); return; }
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }));
+    const link = document.createElement("a"); link.href = url; link.download = "molecule-export.json"; link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setImportStatus(`Exported ${payload.count} molecule${payload.count === 1 ? "" : "s"}.`);
+  } catch (error) { setImportStatus(error.message || "Export failed.", "error"); }
+});
+
+$("import-run").addEventListener("click", async () => {
+  const button = $("import-run"); $("import-report").replaceChildren();
+  const { items, errors } = parseImportText($("import-text").value);
+  for (const message of errors) addReportLine(message, true);
+  if (!items.length) { setImportStatus("Nothing to import.", "error"); return; }
+  button.disabled = true; setImportStatus(`RDKit is validating ${items.length} molecule${items.length === 1 ? "" : "s"}…`);
+  try {
+    const result = await readServiceJson(await apiFetch("/api/v1/user-molecules/import", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ molecules: items }) }));
+    for (const r of result.rejected) addReportLine(`Not imported: ${r.displayName ?? `entry ${r.index + 1}`} — ${r.error.message}`, true);
+    for (const m of result.molecules) addReportLine(`Imported: ${m.displayName} (${m.identity.formula})`);
+    if (result.molecules.length) {
+      const ids = new Set(result.molecules.map((m) => m.moleculeId));
+      customRecords = [...result.molecules, ...customRecords.filter((e) => !ids.has(e.moleculeId))];
+      for (const m of result.molecules) supportedIds.add(m.moleculeId);
+      renderSelectOptions(); renderSavedMolecules();
+      for (const side of sides) $(`${side}-select`).value = slotSelection[side];
+      $("method-collection").textContent = collectionLabel();
+    }
+    setImportStatus(`Imported ${result.imported} of ${items.length}.${result.rejected.length ? " The rest were not saved; see below." : ""}`, result.rejected.length ? "error" : "");
+  } catch (error) {
+    // The request failed as a whole: report plainly that nothing was saved, and keep the pasted text for a retry.
+    setImportStatus(`Nothing was imported. ${error.message || ""}`.trim(), "error");
+  } finally { button.disabled = false; }
+});
+
 connectAndCompare();

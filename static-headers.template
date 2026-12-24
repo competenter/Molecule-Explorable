@@ -1,0 +1,19 @@
+# Netlify headers (also valid for Cloudflare Pages). Static assets are immutable per deploy but their names are not
+# hashed, so they are revalidated; the WebAssembly binary is large and cached for a day.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Cross-Origin-Opener-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-eval'__SCRIPT_EXTRA__; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; connect-src 'self'__CONNECT_EXTRA__; frame-src __FRAME_SRC__; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'
+  Cache-Control: public, max-age=0, must-revalidate
+
+/src/science/rdkit/*
+  Cache-Control: public, max-age=86400
+
+/vendor/*
+  Cache-Control: public, max-age=86400
+
+/config.json
+  Cache-Control: no-store

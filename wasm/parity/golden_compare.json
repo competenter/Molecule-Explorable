@@ -1,0 +1,811 @@
+[
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 46.069,
+    "right": 46.069,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "present",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "present",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 1,
+     "right": 0,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C2H6O",
+    "right": "C2H6O"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-621d2c20e9e22376",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-b0eb4ebb9435d9b4",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "ethanol:C1\u2014ethanol:C2 (1.0)",
+     "ethanol:C2\u2014ethanol:O1 (1.0)"
+    ],
+    "adjacencyRight": [
+     "dme:C1\u2014dme:O1 (1.0)",
+     "dme:C2\u2014dme:O1 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "curated",
+  "left": "ethanol",
+  "right": "dimethyl-ether",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 58.08,
+    "right": 58.08,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 0,
+     "right": 0,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C3H6O",
+    "right": "C3H6O"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-50216544c9a6aba7",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-c06f82e93fc7fd80",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "propanal:C1\u2014propanal:C2 (1.0)",
+     "propanal:C2\u2014propanal:C3 (1.0)",
+     "propanal:C3\u2014propanal:O1 (2.0)"
+    ],
+    "adjacencyRight": [
+     "propanone:C1\u2014propanone:C2 (1.0)",
+     "propanone:C2\u2014propanone:O1 (2.0)",
+     "propanone:C2\u2014propanone:C3 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "curated",
+  "left": "propanal",
+  "right": "propanone",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 58.123999999999995,
+    "right": 58.123999999999995,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 0,
+     "right": 0,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C4H10",
+    "right": "C4H10"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-dec5a00c947f361a",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-89cede88fb4294eb",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "butane:C1\u2014butane:C2 (1.0)",
+     "butane:C2\u2014butane:C3 (1.0)",
+     "butane:C3\u2014butane:C4 (1.0)"
+    ],
+    "adjacencyRight": [
+     "isobutane:C1\u2014isobutane:C2 (1.0)",
+     "isobutane:C2\u2014isobutane:C3 (1.0)",
+     "isobutane:C2\u2014isobutane:C4 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "curated",
+  "left": "butane",
+  "right": "isobutane",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": false,
+    "left": 78.11399999999999,
+    "right": 84.162,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 0,
+     "right": 0,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": false,
+    "kind": "graph-derived",
+    "left": "C6H6",
+    "right": "C6H12"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-5d52f114202ab832",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-f08df2513d74511c",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "benzene:C1\u2014benzene:C2 (1.5)",
+     "benzene:C2\u2014benzene:C3 (1.5)",
+     "benzene:C3\u2014benzene:C4 (1.5)",
+     "benzene:C4\u2014benzene:C5 (1.5)",
+     "benzene:C5\u2014benzene:C6 (1.5)",
+     "benzene:C1\u2014benzene:C6 (1.5)"
+    ],
+    "adjacencyRight": [
+     "cyclohexane:C1\u2014cyclohexane:C2 (1.0)",
+     "cyclohexane:C2\u2014cyclohexane:C3 (1.0)",
+     "cyclohexane:C3\u2014cyclohexane:C4 (1.0)",
+     "cyclohexane:C4\u2014cyclohexane:C5 (1.0)",
+     "cyclohexane:C5\u2014cyclohexane:C6 (1.0)",
+     "cyclohexane:C1\u2014cyclohexane:C6 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "curated",
+  "left": "benzene",
+  "right": "cyclohexane",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": false,
+    "left": 60.05200000000001,
+    "right": 31.058,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "present",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 1,
+     "right": 1,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": false,
+    "kind": "graph-derived",
+    "left": "C2H4O2",
+    "right": "CH5N"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-b6deeef39c8ade0a",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-3f50446c0d2f9d49",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "acetic-acid:C1\u2014acetic-acid:C2 (1.0)",
+     "acetic-acid:C2\u2014acetic-acid:O1 (2.0)",
+     "acetic-acid:C2\u2014acetic-acid:O2 (1.0)"
+    ],
+    "adjacencyRight": [
+     "methylamine:C1\u2014methylamine:N1 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "curated",
+  "left": "acetic-acid",
+  "right": "methylamine",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 46.069,
+    "right": 46.069,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "ambiguous"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "present",
+     "right": "present",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 1,
+     "right": 1,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C2H6O",
+    "right": "C2H6O"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-621d2c20e9e22376",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-621d2c20e9e22376",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "ethanol:C1\u2014ethanol:C2 (1.0)",
+     "ethanol:C2\u2014ethanol:O1 (1.0)"
+    ],
+    "adjacencyRight": [
+     "ethanol:C1\u2014ethanol:C2 (1.0)",
+     "ethanol:C2\u2014ethanol:O1 (1.0)"
+    ],
+    "identical": true,
+    "isomorphicElementBondGraph": true
+   }
+  },
+  "kind": "curated",
+  "left": "ethanol",
+  "right": "ethanol",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 46.069,
+    "right": 46.069,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "present",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "present",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 1,
+     "right": 0,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C2H6O",
+    "right": "C2H6O"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-0e9b09f1c1a49156",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-9a0444c237507f8d",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "user-00000000-0000-4000-8000-000000000001:A1\u2014user-00000000-0000-4000-8000-000000000001:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A2\u2014user-00000000-0000-4000-8000-000000000001:A3 (1.0)"
+    ],
+    "adjacencyRight": [
+     "user-00000000-0000-4000-8000-000000000002:A1\u2014user-00000000-0000-4000-8000-000000000002:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A2\u2014user-00000000-0000-4000-8000-000000000002:A3 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "custom",
+  "left": "CCO",
+  "right": "COC",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 58.080000000000005,
+    "right": 58.08,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 0,
+     "right": 0,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C3H6O",
+    "right": "C3H6O"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-3dc80afe7fbf1dc2",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-631559fa25cfb0c7",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "user-00000000-0000-4000-8000-000000000001:A1\u2014user-00000000-0000-4000-8000-000000000001:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A2\u2014user-00000000-0000-4000-8000-000000000001:A3 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A2\u2014user-00000000-0000-4000-8000-000000000001:A4 (2.0)"
+    ],
+    "adjacencyRight": [
+     "user-00000000-0000-4000-8000-000000000002:A1\u2014user-00000000-0000-4000-8000-000000000002:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A2\u2014user-00000000-0000-4000-8000-000000000002:A3 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A3\u2014user-00000000-0000-4000-8000-000000000002:A4 (2.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "custom",
+  "left": "CC(C)=O",
+  "right": "CCC=O",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": false,
+    "left": 78.11399999999999,
+    "right": 84.162,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 0,
+     "right": 0,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": false,
+    "kind": "graph-derived",
+    "left": "C6H6",
+    "right": "C6H12"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-c591dbe3fd6c3a9b",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-36ce3aa8448aff53",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "user-00000000-0000-4000-8000-000000000001:A1\u2014user-00000000-0000-4000-8000-000000000001:A2 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A2\u2014user-00000000-0000-4000-8000-000000000001:A3 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A3\u2014user-00000000-0000-4000-8000-000000000001:A4 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A4\u2014user-00000000-0000-4000-8000-000000000001:A5 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A5\u2014user-00000000-0000-4000-8000-000000000001:A6 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A1\u2014user-00000000-0000-4000-8000-000000000001:A6 (1.5)"
+    ],
+    "adjacencyRight": [
+     "user-00000000-0000-4000-8000-000000000002:A1\u2014user-00000000-0000-4000-8000-000000000002:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A2\u2014user-00000000-0000-4000-8000-000000000002:A3 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A3\u2014user-00000000-0000-4000-8000-000000000002:A4 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A4\u2014user-00000000-0000-4000-8000-000000000002:A5 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A5\u2014user-00000000-0000-4000-8000-000000000002:A6 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A1\u2014user-00000000-0000-4000-8000-000000000002:A6 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "custom",
+  "left": "c1ccccc1",
+  "right": "C1CCCCC1",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 46.069,
+    "right": 46.069,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "ambiguous"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "present",
+     "right": "present",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 1,
+     "right": 1,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C2H6O",
+    "right": "C2H6O"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-7e7fb1af1a70777e",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-2e8e7752e111626e",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "user-00000000-0000-4000-8000-000000000001:A1\u2014user-00000000-0000-4000-8000-000000000001:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A2\u2014user-00000000-0000-4000-8000-000000000001:A3 (1.0)"
+    ],
+    "adjacencyRight": [
+     "user-00000000-0000-4000-8000-000000000002:A1\u2014user-00000000-0000-4000-8000-000000000002:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A2\u2014user-00000000-0000-4000-8000-000000000002:A3 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": true
+   }
+  },
+  "kind": "custom",
+  "left": "OCC",
+  "right": "CCO",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 151.165,
+    "right": 151.165,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "ambiguous"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "present",
+     "right": "present",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 2,
+     "right": 2,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C8H9NO2",
+    "right": "C8H9NO2"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-44f2da89c99fef7a",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-76b120abc33afa8b",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "user-00000000-0000-4000-8000-000000000001:A1\u2014user-00000000-0000-4000-8000-000000000001:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A2\u2014user-00000000-0000-4000-8000-000000000001:A3 (2.0)",
+     "user-00000000-0000-4000-8000-000000000001:A2\u2014user-00000000-0000-4000-8000-000000000001:A4 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A4\u2014user-00000000-0000-4000-8000-000000000001:A5 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A5\u2014user-00000000-0000-4000-8000-000000000001:A6 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A6\u2014user-00000000-0000-4000-8000-000000000001:A7 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A7\u2014user-00000000-0000-4000-8000-000000000001:A8 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A8\u2014user-00000000-0000-4000-8000-000000000001:A9 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A10\u2014user-00000000-0000-4000-8000-000000000001:A8 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A10\u2014user-00000000-0000-4000-8000-000000000001:A11 (1.5)",
+     "user-00000000-0000-4000-8000-000000000001:A11\u2014user-00000000-0000-4000-8000-000000000001:A5 (1.5)"
+    ],
+    "adjacencyRight": [
+     "user-00000000-0000-4000-8000-000000000002:A1\u2014user-00000000-0000-4000-8000-000000000002:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A2\u2014user-00000000-0000-4000-8000-000000000002:A3 (2.0)",
+     "user-00000000-0000-4000-8000-000000000002:A2\u2014user-00000000-0000-4000-8000-000000000002:A4 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A4\u2014user-00000000-0000-4000-8000-000000000002:A5 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A5\u2014user-00000000-0000-4000-8000-000000000002:A6 (1.5)",
+     "user-00000000-0000-4000-8000-000000000002:A6\u2014user-00000000-0000-4000-8000-000000000002:A7 (1.5)",
+     "user-00000000-0000-4000-8000-000000000002:A7\u2014user-00000000-0000-4000-8000-000000000002:A8 (1.5)",
+     "user-00000000-0000-4000-8000-000000000002:A8\u2014user-00000000-0000-4000-8000-000000000002:A9 (1.0)",
+     "user-00000000-0000-4000-8000-000000000002:A10\u2014user-00000000-0000-4000-8000-000000000002:A8 (1.5)",
+     "user-00000000-0000-4000-8000-000000000002:A10\u2014user-00000000-0000-4000-8000-000000000002:A11 (1.5)",
+     "user-00000000-0000-4000-8000-000000000002:A11\u2014user-00000000-0000-4000-8000-000000000002:A5 (1.5)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": true
+   }
+  },
+  "kind": "custom",
+  "left": "CC(=O)Nc1ccc(O)cc1",
+  "right": "CC(=O)Nc1ccc(O)cc1",
+  "status": "complete"
+ },
+ {
+  "evidence": {
+   "averageMolarMass": {
+    "comparable": true,
+    "left": 42.080999999999996,
+    "right": 42.080999999999996,
+    "tolerance": 1e-06,
+    "unit": "g/mol"
+   },
+   "correspondence": {
+    "pairs": [],
+    "rule": "No cross-isomer atom identity is inferred from element or array order.",
+    "status": "none"
+   },
+   "featureEvidence": [
+    {
+     "feature": "alcohol O-H group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has one carbon neighbor and one hydrogen."
+    },
+    {
+     "feature": "ether C-O-C group",
+     "left": "absent",
+     "right": "absent",
+     "rule": "Graph motif: oxygen has two carbon neighbors and no hydrogen."
+    },
+    {
+     "feature": "hydrogen-bond donor count",
+     "left": 0,
+     "right": 0,
+     "rule": "RDKit Lipinski HDonor SMARTS: [$([N;!H0;v3]),$([N;!H0;+1;v4]),$([O,S;H1;+0]),$([n;H1;+0])]"
+    }
+   ],
+   "formula": {
+    "equal": true,
+    "kind": "graph-derived",
+    "left": "C3H6",
+    "right": "C3H6"
+   },
+   "geometryComparison": {
+    "leftCoordinateRevision": "coord-6e8e3ec266081fac",
+    "reason": "No chemically equivalent atom mapping is asserted for these constitutional isomers.",
+    "rightCoordinateRevision": "coord-785ca13626a9f03a",
+    "status": "side-specific"
+   },
+   "graph": {
+    "adjacencyLeft": [
+     "user-00000000-0000-4000-8000-000000000001:A1\u2014user-00000000-0000-4000-8000-000000000001:A2 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A2\u2014user-00000000-0000-4000-8000-000000000001:A3 (1.0)",
+     "user-00000000-0000-4000-8000-000000000001:A1\u2014user-00000000-0000-4000-8000-000000000001:A3 (1.0)"
+    ],
+    "adjacencyRight": [
+     "user-00000000-0000-4000-8000-000000000002:A1\u2014user-00000000-0000-4000-8000-000000000002:A2 (2.0)",
+     "user-00000000-0000-4000-8000-000000000002:A2\u2014user-00000000-0000-4000-8000-000000000002:A3 (1.0)"
+    ],
+    "identical": false,
+    "isomorphicElementBondGraph": false
+   }
+  },
+  "kind": "custom",
+  "left": "C1CC1",
+  "right": "C=CC",
+  "status": "complete"
+ }
+]

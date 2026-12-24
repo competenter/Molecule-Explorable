@@ -30,3 +30,8 @@ secrets/
 *.sqlite
 *.sqlite3
 .DS_Store
+
+# Regenerable 12 MB reference (wasm/parity/make_golden.py); the committed fixtures are the .json.gz files
+wasm/parity/golden.json
+wasm/dist/
+.wrangler/
