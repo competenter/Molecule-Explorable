@@ -72,7 +72,7 @@
                 <button id="clear-drawing" type="button" class="button-alt danger-text">CLEAR DRAWING</button>
               </div>
               <p id="draw-status" class="draw-status" role="status" aria-live="polite"></p>
-              <p class="form-help">RDKit supports connected, neutral C/N/O/F/Cl/Br molecules, up to 32 heavy atoms, without stereochemistry. Other drawable structures remain editable but will be declined by the chemistry service.</p>
+              <p class="form-help">RDKit supports connected, neutral C/N/O/F/Cl/Br molecules, up to 32 heavy atoms, without stereochemistry. Other drawable structures remain editable but will be declined by the chemistry engine.</p>
             </section>
             <section id="smiles-pane" class="smiles-pane" role="tabpanel" aria-labelledby="smiles-mode-tab" hidden>
               <label for="custom-smiles">SMILES STRUCTURE</label>
@@ -83,11 +83,29 @@
             <div class="make-controls"><label for="custom-slot">ADD TO SLOT</label><select id="custom-slot"><option value="left">A</option><option value="right">B</option></select><button id="build-custom" type="submit" class="compare-button">BUILD 3D & SAVE <span>↗</span></button></div>
             <p id="make-status" role="status" aria-live="polite"></p>
           </form>
-          <section id="custom-result" class="custom-result" aria-live="polite" hidden><span class="section-kicker">RDKit VALIDATED · SAVED TO YOUR BROWSER'S WORKSPACE</span><h3 id="custom-result-name"></h3><dl><div><dt>CANONICAL SMILES</dt><dd id="custom-result-smiles"></dd></div><div><dt>FORMULA</dt><dd id="custom-result-formula"></dd></div><div><dt>AVERAGE MASS</dt><dd id="custom-result-mass"></dd></div><div><dt>MINIMIZATION</dt><dd id="custom-result-minimization"></dd></div></dl><p>Open Compare to inspect and rotate the validated 3D model. The selected slot is being updated now.</p></section>
+          <section id="custom-result" class="custom-result" aria-live="polite" hidden><span id="custom-result-kicker" class="section-kicker">RDKit VALIDATED · SAVED TO YOUR BROWSER'S WORKSPACE</span><h3 id="custom-result-name"></h3><dl><div><dt>CANONICAL SMILES</dt><dd id="custom-result-smiles"></dd></div><div><dt>FORMULA</dt><dd id="custom-result-formula"></dd></div><div><dt>AVERAGE MASS</dt><dd id="custom-result-mass"></dd></div><div><dt>MINIMIZATION</dt><dd id="custom-result-minimization"></dd></div></dl><p>Open Compare to inspect and rotate the validated 3D model. The selected slot is being updated now.</p></section>
         </section>
 
         <section id="saved-view" class="saved-view" aria-labelledby="saved-title" hidden>
-          <section class="saved-molecules"><div class="library-heading"><div><span class="section-kicker">YOUR COLLECTION</span><h2 id="saved-title">My molecules</h2><p>Saved records are stored on the server for this browser and validated from their SDF and JSON sidecar each time they are loaded. They stay private to this browser: clearing its cookies means this collection can no longer be opened.</p></div></div><div id="saved-status" role="status"></div><div id="saved-molecules-list" class="saved-molecules-list"></div></section>
+          <section class="saved-molecules"><div class="library-heading"><div><span class="section-kicker">YOUR COLLECTION</span><h2 id="saved-title">My molecules</h2><p>Saved molecules are stored in a private cloud workspace for this browser. Only your input (structure, name, seed) is stored; the scientific record is recomputed with RDKit each time it is loaded. They stay private to this browser: clearing its site data means this collection can no longer be opened. A molecule that could not be saved stays in this tab, marked unsaved, until you save it or close the tab. Workspaces with no activity for a year are deleted.</p></div></div><div id="saved-status" role="status"></div><div id="saved-molecules-list" class="saved-molecules-list"></div>
+          <details id="import-panel" class="import-panel"><summary>IMPORT OR EXPORT MOLECULES</summary>
+            <div class="import-body">
+              <p>Your collection belongs to this browser's private workspace. Export it to keep a copy, or import molecules you saved on the previous MOLECULE site. Imported structures are re-validated by RDKit here and count towards the same limits (25 molecules; one import per hour). Only your own pasted data is ever imported.</p>
+              <button id="export-molecules" type="button">EXPORT MY MOLECULES (JSON)</button>
+              <h3>Bring molecules from the previous MOLECULE site</h3>
+              <ol>
+                <li>Open the previous site in this browser, so you are signed in as yourself, and open the browser's developer console.</li>
+                <li>Paste the snippet below. It reads only your own collection from that site and copies it to your clipboard. Nothing is sent anywhere else, and the old records are not changed.</li>
+                <li>Paste the result into the box below, or type one SMILES per line followed by an optional name.</li>
+              </ol>
+              <pre id="legacy-snippet" tabindex="0"></pre>
+              <button id="copy-snippet" type="button">COPY SNIPPET</button>
+              <label for="import-text">MOLECULES TO IMPORT (up to 25)</label>
+              <textarea id="import-text" rows="8" spellcheck="false" placeholder='{"molecules":[{"smiles":"CCO","displayName":"Ethanol"}]}   or   CCO Ethanol'></textarea>
+              <button id="import-run" type="button">VALIDATE &amp; IMPORT</button>
+              <div id="import-status" role="status" aria-live="polite"></div>
+              <ul id="import-report"></ul>
+            </div></details></section>
         </section>
 
         <section id="comparison-view" class="comparison" aria-label="Molecular comparison" hidden>
@@ -133,7 +151,7 @@
           </section>
         </section>
 
-        <section id="method" class="method-section"><div class="method-title"><span class="eyebrow"><span>02</span> · HOW TO READ THIS</span><h2>Look closer.<br><em>Stay grounded.</em></h2></div><div class="method-content"><p id="method-copy">Structure, coordinates and descriptors are computed by the RDKit chemistry engine on the server. The 3D views show its coordinates; they are molecular models, not experimental structures.</p><div class="method-facts"><div><span>ENGINE</span><strong id="method-engine">RDKit —</strong></div><div><span>CONFORMER · SEED</span><strong id="method-conformer">—</strong></div><div><span>COORDINATES</span><strong>Å · <span id="method-explicit-h">explicit H</span></strong></div><div><span>COLLECTION</span><strong id="method-collection">Curated molecules</strong></div></div><p class="method-note">A converged MMFF94s minimization describes the optimizer’s result. It does not establish a unique or global minimum. Descriptor values follow RDKit’s rules for the displayed graph.</p></div></section>
+        <section id="method" class="method-section"><div class="method-title"><span class="eyebrow"><span>02</span> · HOW TO READ THIS</span><h2>Look closer.<br><em>Stay grounded.</em></h2></div><div class="method-content"><p id="method-copy">Structure, coordinates and descriptors are computed by the RDKit chemistry engine, compiled to WebAssembly and running in your browser. The 3D views show its coordinates; they are molecular models, not experimental structures.</p><div class="method-facts"><div><span>ENGINE</span><strong id="method-engine">RDKit —</strong></div><div><span>CONFORMER · SEED</span><strong id="method-conformer">—</strong></div><div><span>COORDINATES</span><strong>Å · <span id="method-explicit-h">explicit H</span></strong></div><div><span>COLLECTION</span><strong id="method-collection">Curated molecules</strong></div></div><p class="method-note">A converged MMFF94s minimization describes the optimizer’s result. It does not establish a unique or global minimum. Descriptor values follow RDKit’s rules for the displayed graph.</p></div></section>
       </main>
       <footer class="footer"><a class="wordmark footer-mark" href="/">MOLECULE<span class="wordmark-dot">.</span></a><span>BUILT FROM THE GRAPH UP.</span><span>LOCAL · CURATED · COMPUTED</span></footer>
     </div>

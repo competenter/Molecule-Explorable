@@ -1,0 +1,14 @@
+{
+  "seeds": [61453, 1, 42, -7, 2147483647],
+  "valid": [
+    "CCO", "COC", "CCC=O", "CC(C)=O", "CCCC", "CC(C)C", "CC(=O)O", "CN", "c1ccccc1", "C1CCCCC1",
+    "CC(C)O", "NCC(=O)O", "FC(F)(F)C", "ClCCBr", "CC(C)(C)C", "C1CC1", "c1ccncc1", "CC(=O)Nc1ccc(O)cc1",
+    "CC(C)Cc1ccc(cc1)C(C)C(=O)O", "OCC(O)CO", "N#CC", "C=CC=C", "Cn1cnc2c1c(=O)n(C)c(=O)n2C",
+    "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", "C1CCC2CCCCC2C1", "O=C1CCCCC1", "CC(F)(F)C(Cl)Br", "c1ccc2ccccc2c1",
+    "OC1CCCCC1", "NC(=O)C", "CCOC(C)=O", "C1COCCN1", "CC#CC", "ClC(Cl)(Cl)Cl"
+  ],
+  "invalid": [
+    "", "   ", "C1CC", "[Na+]", "C[C@H](N)O", "C/C=C/C", "C(C)(C)(C)(C)C", "CC.CC", "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+    "S", "[13CH4]", "[CH3]", "C[CH2:5]", "CCO[O-]", "c1cccc1", "CCS"
+  ]
+}

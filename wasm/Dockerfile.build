@@ -1,0 +1,45 @@
+# Stage 2: compile RDKit (pinned release tag) plus the MOLECULE wrapper to WebAssembly.
+# Build with wasm/build.sh. Needs the image produced from Dockerfile.deps (emsdk, Boost headers, zlib).
+FROM molecule-rdkit-wasm-deps AS build
+SHELL ["/bin/bash", "-c", "-l"]
+ARG RDKIT_TAG=Release_2026_09_1
+ARG RDKIT_COMMIT=fece8caa860bdf6c9c82bdb9253f22a0cf87150c
+ARG BOOST_DOT_VERSION=1.87.0
+ARG EXCEPTION_HANDLING="-fwasm-exceptions"
+
+WORKDIR /src
+RUN git clone --depth 1 --branch ${RDKIT_TAG} https://github.com/rdkit/rdkit.git rdkit \
+ && test "$(git -C rdkit rev-parse HEAD)" = "${RDKIT_COMMIT}"
+
+COPY CMakeLists.txt /src/rdkit/Code/MoleculeWasm/CMakeLists.txt
+# Placeholder source so CMake can configure; the real wrapper is copied after the RDKit libraries are built so that
+# editing it does not rebuild RDKit.
+RUN mkdir -p /src/rdkit/Code/MoleculeWasm/src && echo "" > /src/rdkit/Code/MoleculeWasm/src/molecule_wasm.cpp
+RUN echo "add_subdirectory(MoleculeWasm)" >> /src/rdkit/Code/CMakeLists.txt
+
+ENV RDBASE=/src/rdkit
+RUN mkdir -p /src/rdkit/build
+WORKDIR /src/rdkit/build
+RUN emcmake cmake \
+  -DRDK_BUILD_MINIMAL_LIB=OFF -DRDK_BUILD_FREETYPE_SUPPORT=OFF -DRDK_BUILD_INCHI_SUPPORT=OFF \
+  -DRDK_BUILD_COORDGEN_SUPPORT=OFF -DRDK_BUILD_MAEPARSER_SUPPORT=OFF -DRDK_BUILD_CHEMDRAW_SUPPORT=OFF \
+  -DRDK_BUILD_BOOST_PYTHON_WRAPPERS=OFF -DRDK_BUILD_NANOBIND_WRAPPERS=OFF -DRDK_BUILD_CPP_TESTS=OFF \
+  -DRDK_BUILD_PYTHON_WRAPPERS=OFF -DRDK_BUILD_SWIG_WRAPPERS=OFF -DRDK_BUILD_AVALON_SUPPORT=OFF \
+  -DRDK_USE_BOOST_SERIALIZATION=OFF -DRDK_OPTIMIZE_POPCNT=OFF -DRDK_BUILD_THREADSAFE_SSS=OFF \
+  -DRDK_BUILD_DESCRIPTORS3D=OFF -DRDK_TEST_MULTITHREADED=OFF -DRDK_BUILD_SLN_SUPPORT=OFF \
+  -DRDK_USE_BOOST_IOSTREAMS=OFF -DRDK_INSTALL_INTREE=OFF \
+  -DBoost_DIR=/opt/boost/lib/cmake/Boost-${BOOST_DOT_VERSION} \
+  -Dboost_headers_DIR=/opt/boost/lib/cmake/boost_headers-${BOOST_DOT_VERSION} \
+  -DZLIB_INCLUDE_DIR=/opt/zlib/include -DZLIB_LIBRARY=/opt/zlib/lib/libz.a \
+  -DCMAKE_BUILD_TYPE=Release \
+  -DCMAKE_CXX_FLAGS="${EXCEPTION_HANDLING} -O3 -DNDEBUG" \
+  -DCMAKE_C_FLAGS="${EXCEPTION_HANDLING} -O3 -DNDEBUG" \
+  -DCMAKE_EXE_LINKER_FLAGS="${EXCEPTION_HANDLING} -O3 -s STACK_OVERFLOW_CHECK=1 -s USE_PTHREADS=0 -s ALLOW_MEMORY_GROWTH=1 -s MAXIMUM_MEMORY=2GB -s MODULARIZE=1 -s EXPORT_ES6=1 -s EXPORT_NAME=initMoleculeWasm -s ENVIRONMENT=web,worker,node -s FILESYSTEM=0 --emit-tsd molecule_wasm.d.ts" ..
+RUN make -j4 Descriptors SubstructMatch SmilesParse FileParsers GraphMol RDGeometryLib RDGeneral DistGeomHelpers DistGeometry ForceFieldHelpers ForceField EigenSolvers Alignment
+
+COPY src /src/rdkit/Code/MoleculeWasm/src
+RUN touch /src/rdkit/Code/MoleculeWasm/src/molecule_wasm.cpp && make -j4 molecule_wasm
+RUN mkdir -p /out && cp Code/MoleculeWasm/molecule_wasm.* /out/ && ls -l /out && cd /src/rdkit && git rev-parse HEAD > /out/RDKIT_COMMIT
+
+FROM scratch AS export
+COPY --from=build /out/ /

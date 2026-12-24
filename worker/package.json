@@ -1,0 +1,15 @@
+{
+  "name": "molecule-worker",
+  "private": true,
+  "type": "module",
+  "description": "MOLECULE API Worker: anonymous signed-cookie identity, Turnstile, saved molecules in D1.",
+  "scripts": {
+    "test": "node --test test/",
+    "dry-run": "wrangler deploy --dry-run --outdir .wrangler/dry-run",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "miniflare": "4.20260730.0",
+    "wrangler": "4.177.0"
+  }
+}

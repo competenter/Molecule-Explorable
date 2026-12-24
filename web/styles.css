@@ -261,3 +261,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   .insight-relations>div:last-child{border-bottom:0}
   .insight-explore>span{flex-basis:100%}
 }
+
+/* Import / export panel */
+.import-panel { margin-top: 32px; border: 1px solid var(--line, #cfd4cc); padding: 0 20px; }
+.import-panel > summary { cursor: pointer; padding: 16px 0; font-family: var(--mono, monospace); font-size: 12px; letter-spacing: .08em; }
+.import-body { display: grid; gap: 12px; padding: 0 0 20px; max-width: 760px; }
+.import-body h3 { margin: 12px 0 0; font-size: 16px; }
+.import-body pre { margin: 0; padding: 12px; background: rgba(0,0,0,.05); overflow-x: auto; white-space: pre-wrap; word-break: break-all; font-size: 12px; }
+.import-body textarea { width: 100%; font-family: var(--mono, monospace); font-size: 13px; padding: 10px; box-sizing: border-box; }
+.import-body button { justify-self: start; padding: 10px 16px; font-family: var(--mono, monospace); font-size: 12px; letter-spacing: .06em; cursor: pointer; }
+#import-report { margin: 0; padding-left: 18px; font-size: 13px; }
+#import-report .rejected { color: #8a2d1c; }
+#import-status[data-state="error"] { color: #8a2d1c; }
+
+/* Unsaved molecules: valid and computed, but not in the cloud. Amber, never the green of "saved". */
+#make-status[data-state="unsaved"] { color: #7a5200; background: #fbf1d6; border-left: 3px solid #c58a00; padding: 10px 12px; }
+.saved-card.unsaved { border-color: #c58a00; background: #fffaf0; }
+.saved-card.unsaved > small:first-child { color: #7a5200; font-weight: 600; }

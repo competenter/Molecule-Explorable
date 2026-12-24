@@ -1,0 +1,8 @@
+[build]
+  command = "npm --prefix web ci --ignore-scripts && node scripts/build-static.mjs"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+  # Netlify cannot run the Cloudflare Worker, so this file is only for the Supabase fallback.
+  STORAGE_BACKEND = "supabase"
