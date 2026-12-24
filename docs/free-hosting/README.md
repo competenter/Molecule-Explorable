@@ -1,5 +1,7 @@
 # MOLECULE on $0 hosting: architecture, limits, migration and deployment
 
+> **Deployed:** https://molecule-studio.quillpenny.workers.dev (see `DEPLOYMENT.md` for resources and production results).
+
 Status: implemented on branch `free-hosting`, not deployed. Companion document: [FEATURE_PARITY.md](FEATURE_PARITY.md).
 
 ## 1. Architecture (default: Cloudflare)
